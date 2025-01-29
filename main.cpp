@@ -20,7 +20,7 @@ void setup() {
   };
 
   player = 1;
-  winner = 0;
+  winner = 10;
   turn = 0;
 
   gameOver = false;
@@ -99,7 +99,7 @@ char getch() { // Gets raw user input
 
   old.c_lflag |= ICANON; // local modes = Canonical mode
   old.c_lflag |= ECHO;   // local modes = Enable echo.
-                         //
+
   if (tcsetattr(0, TCSADRAIN, &old) < 0)
     perror("tcsetattr ~ICANON");
 
@@ -136,6 +136,10 @@ void input() {
       selected[1] = 0;
     else
       selected[1]++;
+    break;
+
+  case 'q': // Quit
+    gameOver = true;
     break;
 
   // Changes state of node when ENTER is pressed
@@ -198,7 +202,7 @@ void checkWin() {
   }
 }
 
-void fullBoard() {
+void checkDraw() {
   if (turn == 9 && gameOver == false) {
     winner = 0;
     gameOver = true;
@@ -230,11 +234,12 @@ int main() {
     draw();      // Displays the board
     input();     // Gets user input
     checkWin();  // Checks for wins
-    fullBoard(); // Checks if the board is full
+    checkDraw(); // Checks if it is a draw
   }
 
-  displayWinner();
+  displayWinner(); // Displays the winner
 
+  // Asks player to play again
   std::cout << "Do you want to play again?\n1: Yes\n0: No\n";
   int again{};
   std::cin >> again;
