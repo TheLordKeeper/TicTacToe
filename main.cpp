@@ -6,7 +6,7 @@
 using std::vector;
 
 bool gameOver{};
-int player{};
+int player{}, winner{}, turn{};
 
 vector<int> selected{}; // Stores node selected
 
@@ -20,6 +20,9 @@ void setup() {
   };
 
   player = 1;
+  winner = 0;
+  turn = 0;
+
   gameOver = false;
 
   selected = {0, 0};
@@ -61,6 +64,16 @@ void draw() {
 
   std::cout << " " << showState(2, 0) << " ┃ " << showState(2, 1) << " ┃ "
             << showState(2, 2) << " \n";
+
+  switch (player) {
+  case 1:
+    std::cout << "Player 1 turn\n";
+    break;
+
+  case -1:
+    std::cout << "Player 2 turn\n";
+    break;
+  }
 }
 
 char getch() { // Gets raw user input
@@ -97,52 +110,136 @@ void input() {
   char input{getch()};
 
   switch (input) {
-  case 'w':
+  case 'w': // Move up
     if (selected[0] == 0)
       selected[0] = 2;
     else
       selected[0]--;
     break;
 
-  case 'a':
+  case 'a': // Move left
     if (selected[1] == 0)
       selected[1] = 2;
     else
       selected[1]--;
     break;
 
-  case 's':
+  case 's': // Move down
     if (selected[0] == 2)
       selected[0] = 0;
     else
       selected[0]++;
     break;
 
-  case 'd':
+  case 'd': // Move right
     if (selected[1] == 2)
       selected[1] = 0;
     else
       selected[1]++;
     break;
 
+  // Changes state of node when ENTER is pressed
   case '\n':
     if (!board[selected[0]][selected[1]] && player == 1) {
       board[selected[0]][selected[1]] = 1;
       player = player * -1;
+      turn++;
     }
     if (!board[selected[0]][selected[1]] && player == -1) {
       board[selected[0]][selected[1]] = -1;
       player = player * -1;
+      turn++;
     }
     break;
   }
 }
 
+void checkWin() {
+  for (int i{0}; i < 3; i++) { // Check rows
+    if (board[i][0] == 1 && board[i][1] == 1 && board[i][2] == 1) {
+      gameOver = true;
+      winner = 1;
+    }
+    if (board[i][0] == -1 && board[i][1] == -1 && board[i][2] == -1) {
+      gameOver = true;
+      winner = -1;
+    }
+  }
+
+  for (int i{0}; i < 3; i++) { // Check columns
+    if (board[0][i] == 1 && board[1][i] == 1 && board[2][i] == 1) {
+      gameOver = true;
+      winner = 1;
+    }
+    if (board[0][i] == -1 && board[1][i] == -1 && board[2][i] == -1) {
+      gameOver = true;
+      winner = -1;
+    }
+  }
+
+  if (board[0][0] == 1 && board[1][1] == 1 &&
+      board[2][2] == 1) { // Check left to right diagonal
+    gameOver = true;
+    winner = 1;
+  }
+  if (board[0][0] == -1 && board[1][1] == -1 && board[2][2] == -1) {
+    gameOver = true;
+    winner = -1;
+  }
+
+  if (board[0][2] == 1 && board[1][1] == 1 &&
+      board[2][0] == 1) { // Check right to left diagonal
+    gameOver = true;
+    winner = 1;
+  }
+  if (board[0][2] == -1 && board[1][1] == -1 && board[2][0] == -1) {
+    gameOver = true;
+    winner = -1;
+  }
+}
+
+void fullBoard() {
+  if (turn == 9 && gameOver == false) {
+    winner = 0;
+    gameOver = true;
+  }
+}
+
+void displayWinner() {
+  system("clear");
+
+  switch (winner) {
+  case 1:
+    std::cout << "Player 1 is the winner!\n";
+    break;
+
+  case -1:
+    std::cout << "Player 2 is the winner!\n";
+    break;
+
+  case 0:
+    std::cout << "It is a draw!\n";
+    break;
+  }
+}
+
 int main() {
-  setup();
+  setup(); // Inits and resets variables
+
   while (!gameOver) {
-    draw();
-    input();
+    draw();      // Displays the board
+    input();     // Gets user input
+    checkWin();  // Checks for wins
+    fullBoard(); // Checks if the board is full
+  }
+
+  displayWinner();
+
+  std::cout << "Do you want to play again?\n1: Yes\n0: No\n";
+  int again{};
+  std::cin >> again;
+  if (again) {
+    main();
   }
 
   return 0;
