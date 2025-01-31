@@ -5,8 +5,10 @@
 
 using std::vector;
 
+int main();
+
 bool gameOver{};
-int player{}, winner{}, turn{};
+int player{}, winner{}, turn{}, again{};
 
 vector<int> selected{}; // Stores node selected
 
@@ -22,6 +24,7 @@ void setup() {
   player = 1;
   winner = 10;
   turn = 0;
+  again = 0;
 
   gameOver = false;
 
@@ -227,6 +230,55 @@ void displayWinner() {
   }
 }
 
+int againInput(int select) {
+  char input{getch()};
+
+  switch (input) {
+  case 'w':
+    if (select == 1)
+      select = 2;
+    else
+      select = 1;
+    break;
+
+  case 's':
+    if (select == 2)
+      select = 1;
+    else
+      select = 2;
+    break;
+
+  case '\n':
+    if (select == 1)
+      main();
+    else
+      again = 1;
+    break;
+  }
+
+  return select;
+}
+
+std::string displayArrow(int select, int node) {
+  if (select == node)
+    return "←";
+  else
+    return "";
+}
+
+void playAgain() {
+  int select = 1;
+
+  while (again == 0) {
+    system("clear");
+    displayWinner(); // Displays the winner
+
+    std::cout << "Do you want to play again?\nYes " << displayArrow(select, 1)
+              << "\nNo " << displayArrow(select, 2) << "\n";
+    select = againInput(select);
+  }
+}
+
 int main() {
   setup(); // Inits and resets variables
 
@@ -237,15 +289,7 @@ int main() {
     checkDraw(); // Checks if it is a draw
   }
 
-  displayWinner(); // Displays the winner
-
-  // Asks player to play again
-  std::cout << "Do you want to play again?\n1: Yes\n0: No\n";
-  int again{};
-  std::cin >> again;
-  if (again) {
-    main();
-  }
+  playAgain();
 
   return 0;
 }
