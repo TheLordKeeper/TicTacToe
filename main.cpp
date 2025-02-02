@@ -33,9 +33,19 @@ void setup() {
 
 std::string showState(int i, int j) {
   int state{board[i][j]};
+
+  if (i == selected[0] && j == selected[1] && board[i][j] == 1) {
+    return "✖";
+  }
+
+  if (i == selected[0] && j == selected[1] && board[i][j] == -1) {
+    return "𝐎";
+  }
+
   if (i == selected[0] && j == selected[1]) {
     return "◼";
   }
+
   if (state == 0) {
     return " ";
   }
