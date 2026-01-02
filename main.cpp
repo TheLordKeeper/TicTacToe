@@ -10,9 +10,10 @@ int main();
 bool gameOver{};
 int player{}, winner{}, turn{}, again{};
 
-vector<int> selected{}; // Stores node selected
+vector<int> selected{}; // Stores coords of node selected
+                        // e.g. [1,1] would be the centre
 
-vector<vector<int>> board{};
+vector<vector<int>> board{}; // Setting up the board
 
 void setup() {
   board = {
@@ -31,7 +32,7 @@ void setup() {
   selected = {0, 0};
 }
 
-std::string showState(int i, int j) {
+std::string showState(int i, int j) { // Calculates state of a node
   int state{board[i][j]};
 
   if (i == selected[0] && j == selected[1] && board[i][j] == 1) {
@@ -61,7 +62,7 @@ std::string showState(int i, int j) {
   return "Error";
 }
 
-void draw() {
+void draw() { // Displaying the board
   system("clear");
 
   // Displays board
@@ -78,7 +79,7 @@ void draw() {
   std::cout << " " << showState(2, 0) << " ┃ " << showState(2, 1) << " ┃ "
             << showState(2, 2) << " \n";
 
-  switch (player) {
+  switch (player) { // Display player turn
   case 1:
     std::cout << "Player 1 turn\n";
     break;
@@ -89,7 +90,9 @@ void draw() {
   }
 }
 
-char getch() { // Gets raw user input
+// Note: This function was copied off the internet
+// to get raw user input in the MacOS terminal
+char getch() {
   char buf = 0;
   struct termios old = {0};
 
@@ -119,7 +122,7 @@ char getch() { // Gets raw user input
   return buf;
 }
 
-void input() {
+void input() { // Selector movement and selection
   char input{getch()};
 
   switch (input) {
@@ -290,13 +293,13 @@ void playAgain() {
 }
 
 int main() {
-  setup(); // Inits and resets variables
+  setup(); // Initialize and resets variables
 
-  while (!gameOver) {
-    draw();      // Displays the board
-    input();     // Gets user input
-    checkWin();  // Checks for wins
-    checkDraw(); // Checks if it is a draw
+  while (!gameOver) { // Game loop
+    draw();           // Displays the board
+    input();          // Gets user input
+    checkWin();       // Checks for wins
+    checkDraw();      // Checks if it is a draw
   }
 
   playAgain();
